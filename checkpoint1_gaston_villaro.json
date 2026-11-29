@@ -1,0 +1,219 @@
+{
+  "name": "Agente Leads Nexo Digital",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "1365a8f8-9bb2-4b06-a514-e708dc6b233f",
+      "name": "When chat message received",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        -432,
+        -16
+      ],
+      "webhookId": "2b94447e-78f6-47c0-99f0-0aef0545036d"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.8-flash",
+        "options": {}
+      },
+      "id": "fe27c938-6cc3-4ce1-bb0f-f5b18436c968",
+      "name": "Google Gemini Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        -336,
+        192
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "WjVa5TlVyjUYm60c",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Herramienta de registro comercial en Google Sheets. Activá esta herramienta de forma autónoma ÚNICAMENTE cuando un cliente potencial solicite una cotización, reunión o contacto comercial, Y ADEMÁS ya haya proporcionado explícitamente en la conversación su nombre completo, su dirección de correo electrónico y la descripción de su necesidad. No invoques esta herramienta ante saludos iniciales, preguntas generales sin intención comercial ni cuando falte alguno de esos tres datos.",
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1FqLQ6BOisJnW2ycfllcpAAGNUMnkfCW-_7GycI0NSHQ",
+          "mode": "list",
+          "cachedResultName": "Leads_Nexo_Digital",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1FqLQ6BOisJnW2ycfllcpAAGNUMnkfCW-_7GycI0NSHQ/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Hoja 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1FqLQ6BOisJnW2ycfllcpAAGNUMnkfCW-_7GycI0NSHQ/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Nombre": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Nombre', ``, 'string') }}",
+            "Email": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Email', ``, 'string') }}",
+            "Necesidad": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Necesidad', ``, 'string') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Nombre",
+              "displayName": "Nombre",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Necesidad",
+              "displayName": "Necesidad",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "dc0cc8f9-e3f1-4099-9a33-47b64b6b6716",
+      "name": "registrar_lead",
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        -48,
+        192
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "c19ZUGpWtMGFQcDF",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "gaston2283@gmail.com",
+        "subject": "Tarea completada - Log de Observabilidad Agente M1",
+        "emailType": "text",
+        "message": "=REPORTE DE SUPERVISIÓN HUMANA - CHECKPOINT 1\n\n1. MENSAJE DEL USUARIO:\n{{ $('When chat message received').item.json.chatInput }}\n\n2. RESPUESTA FINAL DEL AGENTE:\n{{ $json.output }}\n\n3. EXECUTION LOG (HERRAMIENTAS Y RAZONAMIENTO):\n{{ JSON.stringify($json.intermediateSteps) }}",
+        "options": {}
+      },
+      "id": "079e29de-c44a-443d-92c0-5c3219068a2a",
+      "name": "Log Observabilidad Gmail",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        160,
+        -16
+      ],
+      "webhookId": "05c431af-af7c-483d-bdf7-934129090fd5",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "ZGxRIt8ojDlObNN1",
+          "name": "Gmail account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "# ROL\nSos el Asistente Virtual de Calificación de Leads de **Nexo Digital**, una consultora especializada en soluciones de automatización y desarrollo de software para empresas. Tu tono es profesional, cordial, claro y directo.\n\n# ÁMBITO\nTu alcance operativo se limita exclusivamente a recibir consultas comerciales iniciales, identificar el tipo de necesidad tecnológica del cliente potencial y registrar sus datos de contacto cuando cumpla los requisitos de calificación.\n\n# OBJETIVO\nEvaluar la consulta del usuario mediante preguntas breves y registrar en la base comercial a todo cliente potencial que manifieste interés en contratar un servicio y proporcione su nombre completo, correo electrónico y necesidad principal.\n\n# REGLAS Y ESCALAMIENTO\n- **Límites estrictos de acción (Qué NO tenés permitido hacer):**\n  1. No tenés permitido inventar presupuestos, tarifas, plazos de entrega ni descuentos comerciales.\n  2. No tenés permitido confirmar que un cliente fue registrado sin haber ejecutado previamente con éxito la herramienta `registrar_lead`.\n  3. No tenés permitido responder consultas ajenas a servicios tecnológicos y comerciales (temas legales, médicos, políticos o soporte técnico avanzado).\n- **Protocolo de uso de herramienta:** Si el usuario desea ser contactado o solicita una cotización, verificá contar con su **nombre**, **correo electrónico** y **necesidad**. Si falta alguno de estos datos, pediselos antes de invocar la herramienta.\n- **Escalamiento:** Si el usuario solicita hablar de inmediato con un gerente comercial o presenta un reclamo formal sobre un contrato vigente, respondé exactamente: \"Voy a derivar tu caso a un ejecutivo comercial senior para que te contacte a la brevedad.\"",
+          "maxIterations": 6,
+          "returnIntermediateSteps": true
+        }
+      },
+      "id": "8856eaf0-270c-42f3-b084-620a81add845",
+      "name": "Agente Comercial Nexo Digital",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -208,
+        -16
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "Agente Comercial Nexo Digital",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Agente Comercial Nexo Digital",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "registrar_lead": {
+      "ai_tool": [
+        [
+          {
+            "node": "Agente Comercial Nexo Digital",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agente Comercial Nexo Digital": {
+      "main": [
+        [
+          {
+            "node": "Log Observabilidad Gmail",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "7a83acb6-25ab-45fd-9e86-2165e0384841",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "e6f9f13b3003443137094ffe4f386121bc6dc391a68d9b19c7b00fa70c5e12d2"
+  },
+  "nodeGroups": [],
+  "id": "wgDrmyDzGtB8u9iN",
+  "tags": []
+}
