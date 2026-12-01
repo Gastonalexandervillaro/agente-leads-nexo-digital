@@ -1,0 +1,651 @@
+{
+  "name": "Clase 1 IA auto Av",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Turnos",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Nombre completo "
+            },
+            {
+              "fieldLabel": "Email"
+            },
+            {
+              "fieldLabel": "Selecciona una opcion",
+              "fieldType": "checkbox",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "consulta"
+                  },
+                  {
+                    "option": "Pagos"
+                  },
+                  {
+                    "option": "Admisiones "
+                  }
+                ]
+              }
+            },
+            {
+              "fieldLabel": "Turno"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "043af2cc-d05c-48db-a0d4-929c920543a7",
+      "name": "On form submission",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.6,
+      "position": [
+        -944,
+        -16
+      ],
+      "webhookId": "8393a478-7a9b-43c4-8ca5-e9ea3a2aa080"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b3b6a262-1c77-4cf7-8f0f-51d2972d218f",
+              "name": "Nombre completo ",
+              "value": "={{ $json['Nombre completo '] }}",
+              "type": "string"
+            },
+            {
+              "id": "e19e398b-1673-4c95-ae90-66a95c41f7bb",
+              "name": "Email",
+              "value": "={{ $json.Email }}",
+              "type": "string"
+            },
+            {
+              "id": "99ae0aa5-78ef-43c8-abe4-dbb2e45a7509",
+              "name": "Turno",
+              "value": "={{ $json.Turno }}",
+              "type": "string"
+            },
+            {
+              "id": "e40081f9-bb12-467d-bfd7-f7b06ae09fad",
+              "name": "submittedAt",
+              "value": "={{ $json.submittedAt }}",
+              "type": "string"
+            },
+            {
+              "id": "f2b6c587-f3a0-4bc3-878a-ee418f807888",
+              "name": "formMode",
+              "value": "={{ $json.formMode }}",
+              "type": "string"
+            },
+            {
+              "id": "787cc07b-27af-4765-b431-a63c0aab884d",
+              "name": "Selecciona una opcion",
+              "value": "={{ $json[\"Selecciona una opcion\"] }}",
+              "type": "array"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "15fd6c4e-7f78-4ebb-92e5-5a2d09784c5c",
+      "name": "Edit Fields",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        -768,
+        -176
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://dolarapi.com/v1/dolares/oficial",
+        "options": {}
+      },
+      "id": "291d89dd-c204-4e1a-a51b-8b13d00ed5be",
+      "name": "HTTP Request",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        -768,
+        144
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "7be91877-7db0-456e-ae18-6d3a1e2be5e1",
+      "name": "Merge",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        -560,
+        -32
+      ]
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "options": {}
+      },
+      "id": "2be78512-0034-4483-bbc0-f3104825e7ab",
+      "name": "Aggregate",
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        -400,
+        -32
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "5da22fbe-07b3-4ef5-917d-cde1946fb820",
+                    "leftValue": "={{ $json.data[0][\"Selecciona una opcion\"][0] }}",
+                    "rightValue": "consulta",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "fe1c2fff-d420-4606-8243-c50217535645",
+                    "leftValue": "={{ $json.data[0][\"Selecciona una opcion\"][0] }}",
+                    "rightValue": "Pagos",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "90ef85b0-53ed-401d-a631-d15763011b48",
+                    "leftValue": "={{ $json.data[0][\"Selecciona una opcion\"][0].trim() }}",
+                    "rightValue": "admisiones",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "1f57b278-7820-4981-a113-ef5feed5078e",
+      "name": "Switch",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.5,
+      "position": [
+        -208,
+        -48
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "7a672c92-068e-4e4e-83c6-e37644c50702",
+              "name": "data[0][\"Nombre completo \"]",
+              "value": "={{ $json.data[0][\"Nombre completo \"] }}",
+              "type": "string"
+            },
+            {
+              "id": "66d2f690-1c67-4f10-bc58-08d43744c4d2",
+              "name": "data[0].Email",
+              "value": "={{ $json.data[0].Email }}",
+              "type": "string"
+            },
+            {
+              "id": "11599226-8ee3-4ac0-b97b-9eabacd5ff68",
+              "name": "data[0][\"Selecciona una opcion\"][0]",
+              "value": "={{ $json.data[0][\"Selecciona una opcion\"][0] }}",
+              "type": "string"
+            },
+            {
+              "id": "d1cf6cc0-fded-4f8d-aafe-7d72e1155315",
+              "name": "data[0].submittedAt",
+              "value": "={{ $json.data[0].submittedAt }}",
+              "type": "string"
+            },
+            {
+              "id": "53dbf4c0-a761-4aff-8ae3-9d6bd35753c9",
+              "name": "data[1].venta",
+              "value": "={{ $json.data[1].venta }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "9ac87922-2480-4059-8736-1b0811e5e257",
+      "name": "Edit Fields1",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        144,
+        -128
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Paciente: {{ $json.data[0]['Nombre completo '] }}\n\nOpción seleccionada: {{ $json.data[0]['Selecciona una opcion'][0] }}\n\nValor venta: {{ $json.data[1].venta }}",
+        "hasOutputParser": true,
+        "needsFallback": true,
+        "options": {
+          "systemMessage": "=Sos un asistente en atención al cliente. Deberás revisar los siguientes datos del archivo de turnos:\n{{ JSON.stringify($json.data) }}\n\nRevisa si hay turnos disponibles teniendo en cuenta la especialidad solicitada por el usuario y el número disponible.\n\nResponde ÚNICAMENTE con un objeto JSON válido con las claves exactas \"nombre\", \"turno\" y \"disponible\" en el primer nivel (sin devolverlo en ninguna clave \"output\" ni agregar bloques de código markdown).\n\nEjemplo de formato de salida esperado:\n{\n  \"nombre\": \"Eric\",\n  \"turno\": \"CLINICO\",\n  \"disponible\": \"si, 23\"\n}\n\nEn \"disponible\" indicarás si hay o no disponibilidad",
+          "maxIterations": 10
+        }
+      },
+      "id": "ec09c430-b640-46aa-b039-2aebe9203938",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        336,
+        -128
+      ]
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.8-flash",
+        "options": {}
+      },
+      "id": "2362b2db-d16a-4cfe-ab06-ee69e13a0fac",
+      "name": "Google Gemini Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        48,
+        112
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "WjVa5TlVyjUYm60c",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-120b",
+        "options": {}
+      },
+      "id": "095daa8c-05e2-4849-b3c5-e1a8b532ee9a",
+      "name": "Groq Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        176,
+        144
+      ],
+      "credentials": {
+        "groqApi": {
+          "id": "ogzh5QenjdJhVJvZ",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('Edit Fields1').item.json.data[0].submittedAt }}"
+      },
+      "id": "837a0aba-6580-4b3d-b2f8-cda1731d1486",
+      "name": "Simple Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        304,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1QjUuyuK_WIb68fUSoqM2rDFSBrTT1WCIVApAJ4NbGcU",
+          "mode": "list",
+          "cachedResultName": "Turnos",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1QjUuyuK_WIb68fUSoqM2rDFSBrTT1WCIVApAJ4NbGcU/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Turnos",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1QjUuyuK_WIb68fUSoqM2rDFSBrTT1WCIVApAJ4NbGcU/edit#gid=0"
+        },
+        "options": {}
+      },
+      "id": "bf8fceb3-68e2-404a-9274-78ebf02a1567",
+      "name": "Get row(s) in sheet in Google Sheets",
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        448,
+        112
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "c19ZUGpWtMGFQcDF",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"nombre\": \"Eric\",\n  \"turno\": \"CLINICO\",\n  \"disponible\": \"si, 23\"\n}"
+      },
+      "id": "acc52e36-cf2d-49cd-9d19-1100d22b1d21",
+      "name": "Structured Output Parser",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        608,
+        144
+      ]
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "value": "tV1S9XIwzVFluL4M",
+          "mode": "list",
+          "cachedResultName": "historial_atencion_cliente",
+          "cachedResultUrl": "/projects/tBU1Uq29D0Jvl5cs/datatables/tV1S9XIwzVFluL4M"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "customer_name": "={{ $json.output.nombre }}",
+            "customer_email": "={{ $('Edit Fields1').item.json.data[0].Email }}",
+            "message": "={{ $('Edit Fields1').item.json.data[0][\"Selecciona una opcion\"][0] }}",
+            "summary": "=Turno: {{ $json.output.turno }} - Disponible: {{ $json.output.disponible }}",
+            "received_at": "={{ $('Edit Fields1').item.json.data[0].submittedAt }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "customer_name",
+              "displayName": "customer_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "customer_email",
+              "displayName": "customer_email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "message",
+              "displayName": "message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "priority",
+              "displayName": "priority",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "summary",
+              "displayName": "summary",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "received_at",
+              "displayName": "received_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "d7960b0b-b860-4aa4-a2d8-60a50f87af9f",
+      "name": "Insert row",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        704,
+        -128
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Aggregate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields1": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Insert row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet in Google Sheets": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "2942b176-6658-4f6f-baba-fbce3f1b6bcd",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "e6f9f13b3003443137094ffe4f386121bc6dc391a68d9b19c7b00fa70c5e12d2"
+  },
+  "nodeGroups": [],
+  "id": "2IXp2nNbT0ffcOk5",
+  "tags": []
+}
